@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gut Feeling vs. People Analytics</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Montserrat', sans-serif;
+    }
+    
+    .gradient-yellow {
+      background: linear-gradient(135deg, #FFF56D 0%, #FEEB00 100%);
+    }
+    
+    .card-shadow {
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    .option-card {
+      transition: all 0.3s ease;
+    }
+    
+    .option-card:hover:not(.disabled) {
+      transform: translateY(-4px);
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+    }
+    
+    .btn-yellow {
+      background: #FFE600;
+      border: 2px solid #000000;
+      color: #000000;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: all 0.2s ease;
+    }
+    
+    .btn-yellow:hover {
+      background: #000000;
+      color: #FFE600;
+    }
+    
+    .btn-black {
+      background: #000000;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: all 0.2s ease;
+    }
+    
+    .btn-black:hover {
+      background: #333333;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease forwards;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    
+    .success-glow {
+      box-shadow: 0 0 30px rgba(141, 222, 0, 0.4);
+    }
+    
+    .failure-glow {
+      box-shadow: 0 0 30px rgba(255, 45, 122, 0.4);
+    }
+  </style>
+</head>
+<body class="h-full bg-white">
+  <div id="app-wrapper" class="w-full h-full overflow-auto">
+    
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="min-h-full w-full flex items-center justify-center p-6">
+      <div class="max-w-2xl w-full text-center fade-in">
+        <div class="mb-8">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full gradient-yellow mb-6">
+            <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2">
+              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <h1 id="game-title" class="text-4xl md:text-5xl font-extrabold text-black mb-4 leading-tight">
+            Gut Feeling vs.<br><span class="gradient-yellow px-2">People Analytics</span>
+          </h1>
+          <p id="intro-heading" class="text-xl font-semibold text-black mb-2">
+            Can You Make the Right Call?
+          </p>
+          <p id="intro-subtext" class="text-gray-600 mb-8 max-w-md mx-auto">
+            You're the HR Director. Face 3 critical scenarios and choose between intuition and data. Your decisions shape the future.
+          </p>
+        </div>
+        <button id="start-btn" onclick="startGame()" class="btn-yellow px-10 py-4 rounded-full text-lg">
+          Start Challenge
+        </button>
+      </div>
+    </div>
+    
+    <!-- Game Screen -->
+    <div id="game-screen" class="min-h-full w-full hidden">
+      <div class="w-full max-w-4xl mx-auto p-6">
+        
+        <!-- Progress Bar -->
+        <div class="mb-8">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm font-semibold text-black">SCENARIO <span id="current-scenario">1</span> OF 3</span>
+            <span id="score-display" class="text-sm font-semibold text-black">SCORE: 0/0</span>
+          </div>
+          <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full gradient-yellow transition-all duration-500" style="width: 33.33%"></div>
+          </div>
+        </div>
+        
+        <!-- Scenario Card -->
+        <div id="scenario-card" class="bg-white rounded-3xl card-shadow p-8 mb-6 fade-in">
+          <div class="flex items-start gap-4 mb-6">
+            <div id="scenario-icon" class="flex-shrink-0 w-14 h-14 rounded-2xl gradient-yellow flex items-center justify-center">
+              <!-- Icon will be inserted here -->
+            </div>
+            <div>
+              <h2 id="scenario-title" class="text-2xl font-bold text-black mb-1"></h2>
+              <p id="scenario-context" class="text-gray-600"></p>
+            </div>
+          </div>
+          
+          <!-- Options -->
+          <div class="grid md:grid-cols-2 gap-4" id="options-container">
+            <button id="option-a" onclick="selectOption('A')" class="option-card bg-gray-50 border-2 border-gray-200 rounded-2xl p-6 text-left hover:border-black transition-all">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm">A</span>
+                <span class="font-bold text-black uppercase text-sm tracking-wide">Gut Feeling</span>
+              </div>
+              <p id="option-a-text" class="text-gray-700"></p>
+            </button>
+            
+            <button id="option-b" onclick="selectOption('B')" class="option-card bg-gray-50 border-2 border-gray-200 rounded-2xl p-6 text-left hover:border-black transition-all">
+              <div class="flex items-center gap-3 mb-3">
+                <span class="w-8 h-8 rounded-full gradient-yellow text-black flex items-center justify-center font-bold text-sm border-2 border-black">B</span>
+                <span class="font-bold text-black uppercase text-sm tracking-wide">Data-Driven</span>
+              </div>
+              <p id="option-b-text" class="text-gray-700"></p>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Result Card (Hidden initially) -->
+        <div id="result-card" class="hidden rounded-3xl p-8 fade-in">
+          <div class="flex items-center gap-4 mb-4">
+            <div id="result-icon" class="w-14 h-14 rounded-full flex items-center justify-center">
+              <!-- Icon will be inserted -->
+            </div>
+            <div>
+              <span id="result-label" class="text-lg font-extrabold uppercase tracking-wide"></span>
+            </div>
+          </div>
+          <p id="result-text" class="text-lg mb-6"></p>
+          <button id="next-btn" onclick="nextScenario()" class="btn-black px-8 py-3 rounded-full">
+            Next Scenario →
+          </button>
+        </div>
+        
+      </div>
+    </div>
+    
+    <!-- Final Screen -->
+    <div id="final-screen" class="min-h-full w-full hidden">
+      <div class="w-full max-w-2xl mx-auto p-6 flex items-center justify-center min-h-full">
+        <div class="text-center fade-in">
+          <div id="final-icon" class="inline-flex items-center justify-center w-24 h-24 rounded-full mb-6">
+            <!-- Icon will be inserted -->
+          </div>
+          <h2 id="final-title" class="text-3xl md:text-4xl font-extrabold text-black mb-4"></h2>
+          <p id="final-score" class="text-xl font-semibold mb-2"></p>
+          <p id="final-message" class="text-gray-600 mb-8 max-w-md mx-auto"></p>
+          <button onclick="restartGame()" class="btn-yellow px-10 py-4 rounded-full text-lg">
+            Play Again
+          </button>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      game_title: "Gut Feeling vs. People Analytics",
+      intro_heading: "Can You Make the Right Call?",
+      intro_subtext: "You're the HR Director. Face 3 critical scenarios and choose between intuition and data. Your decisions shape the future.",
+      start_button_text: "Start Challenge",
+      primary_color: "#FFE600",
+      text_color: "#000000",
+      background_color: "#FFFFFF",
+      accent_color: "#8DDE00",
+      font_family: "Montserrat"
+    };
+    
+    // Game data
+    const scenarios = [
+      {
+        title: "The 'Quiet' Employee",
+        context: "Your top sales rep has been quiet in meetings lately.",
+        icon: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
+          <path d="M9 12l-2 4M15 12l2 4"/>
+        </svg>`,
+        optionA: "Assume they are just tired or bored and leave them alone.",
+        optionB: "Check the 'Attrition Risk' dashboard and engagement scores.",
+        resultA: {
+          success: false,
+          text: "They quit two weeks later. You missed the warning signs. Data could have helped 'forecast who might quit' (Predicting Trends)."
+        },
+        resultB: {
+          success: true,
+          text: "The data flagged them as 'High Risk.' You intervened, offered support, and retained your top performer!"
+        }
+      },
+      {
+        title: "The Expensive Hires",
+        context: "Recruitment costs are skyrocketing. You need to hire 50 new staff.",
+        icon: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2">
+          <rect x="2" y="6" width="20" height="12" rx="2"/>
+          <path d="M12 10v4M10 12h4"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>`,
+        optionA: "Keep posting ads on the same expensive job boards we always use.",
+        optionB: "Analyze 'Source Efficiency' data to see where our best hires actually come from.",
+        resultA: {
+          success: false,
+          text: "You wasted budget on 'Inefficient Sourcing Methods.' Costs continued to rise with no improvement in hire quality."
+        },
+        resultB: {
+          success: true,
+          text: "Data showed referrals were cheaper and better. You saved 30% on budget through smart Cost Monitoring!"
+        }
+      },
+      {
+        title: "The Promotion",
+        context: "You need to promote a manager. Two candidates apply.",
+        icon: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2">
+          <path d="M12 2l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z"/>
+        </svg>`,
+        optionA: "Promote the one who is friendlier and went to your university.",
+        optionB: "Review performance metrics and 360-degree feedback data.",
+        resultA: {
+          success: false,
+          text: "You relied on 'Subjective Judgment' and 'Unconscious Bias.' The team performance drops and morale suffers."
+        },
+        resultB: {
+          success: true,
+          text: "You prioritized 'Objectivity.' The new manager excels because the decision was based on evidence!"
+        }
+      }
+    ];
+    
+    let currentScenario = 0;
+    let score = 0;
+    let answered = 0;
+    
+    function startGame() {
+      document.getElementById('intro-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      loadScenario(0);
+    }
+    
+    function loadScenario(index) {
+      const scenario = scenarios[index];
+      
+      document.getElementById('current-scenario').textContent = index + 1;
+      document.getElementById('progress-bar').style.width = `${((index + 1) / 3) * 100}%`;
+      document.getElementById('score-display').textContent = `SCORE: ${score}/${answered}`;
+      
+      document.getElementById('scenario-icon').innerHTML = scenario.icon;
+      document.getElementById('scenario-title').textContent = scenario.title;
+      document.getElementById('scenario-context').textContent = scenario.context;
+      document.getElementById('option-a-text').textContent = scenario.optionA;
+      document.getElementById('option-b-text').textContent = scenario.optionB;
+      
+      // Reset options
+      const optionA = document.getElementById('option-a');
+      const optionB = document.getElementById('option-b');
+      optionA.classList.remove('disabled', 'opacity-50', 'pointer-events-none');
+      optionB.classList.remove('disabled', 'opacity-50', 'pointer-events-none');
+      optionA.style.borderColor = '';
+      optionB.style.borderColor = '';
+      
+      // Hide result
+      document.getElementById('result-card').classList.add('hidden');
+      
+      // Animate scenario card
+      const scenarioCard = document.getElementById('scenario-card');
+      scenarioCard.classList.remove('fade-in');
+      void scenarioCard.offsetWidth;
+      scenarioCard.classList.add('fade-in');
+    }
+    
+    function selectOption(option) {
+      const scenario = scenarios[currentScenario];
+      const result = option === 'A' ? scenario.resultA : scenario.resultB;
+      
+      answered++;
+      if (result.success) score++;
+      
+      // Disable options
+      const optionA = document.getElementById('option-a');
+      const optionB = document.getElementById('option-b');
+      optionA.classList.add('disabled', 'opacity-50', 'pointer-events-none');
+      optionB.classList.add('disabled', 'opacity-50', 'pointer-events-none');
+      
+      // Highlight selected option
+      if (option === 'A') {
+        optionA.style.borderColor = result.success ? '#8DDE00' : '#FF2D7A';
+        optionA.classList.remove('opacity-50');
+      } else {
+        optionB.style.borderColor = result.success ? '#8DDE00' : '#FF2D7A';
+        optionB.classList.remove('opacity-50');
+      }
+      
+      // Show result
+      const resultCard = document.getElementById('result-card');
+      const resultIcon = document.getElementById('result-icon');
+      const resultLabel = document.getElementById('result-label');
+      const resultText = document.getElementById('result-text');
+      const nextBtn = document.getElementById('next-btn');
+      
+      resultCard.classList.remove('hidden', 'success-glow', 'failure-glow');
+      
+      if (result.success) {
+        resultCard.style.background = 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)';
+        resultCard.classList.add('success-glow');
+        resultIcon.style.background = '#8DDE00';
+        resultIcon.innerHTML = `<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3">
+          <path d="M5 12l5 5L20 7"/>
+        </svg>`;
+        resultLabel.textContent = 'Success!';
+        resultLabel.style.color = '#166534';
+      } else {
+        resultCard.style.background = 'linear-gradient(135deg, #fef2f2 0%, #fecaca 100%)';
+        resultCard.classList.add('failure-glow');
+        resultIcon.style.background = '#FF2D7A';
+        resultIcon.innerHTML = `<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+          <path d="M6 6l12 12M6 18L18 6"/>
+        </svg>`;
+        resultLabel.textContent = 'Failure';
+        resultLabel.style.color = '#991b1b';
+      }
+      
+      resultText.textContent = result.text;
+      resultText.style.color = result.success ? '#166534' : '#991b1b';
+      
+      if (currentScenario === 2) {
+        nextBtn.textContent = 'See Results →';
+      } else {
+        nextBtn.textContent = 'Next Scenario →';
+      }
+      
+      document.getElementById('score-display').textContent = `SCORE: ${score}/${answered}`;
+      
+      // Animate result card
+      resultCard.classList.remove('fade-in');
+      void resultCard.offsetWidth;
+      resultCard.classList.add('fade-in');
+    }
+    
+    function nextScenario() {
+      if (currentScenario < 2) {
+        currentScenario++;
+        loadScenario(currentScenario);
+      } else {
+        showFinalScreen();
+      }
+    }
+    
+    function showFinalScreen() {
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('final-screen').classList.remove('hidden');
+      
+      const finalIcon = document.getElementById('final-icon');
+      const finalTitle = document.getElementById('final-title');
+      const finalScore = document.getElementById('final-score');
+      const finalMessage = document.getElementById('final-message');
+      
+      finalScore.textContent = `Final Score: ${score}/3`;
+      
+      if (score === 3) {
+        finalIcon.className = 'inline-flex items-center justify-center w-24 h-24 rounded-full';
+        finalIcon.style.background = '#8DDE00';
+        finalIcon.innerHTML = `<svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2">
+          <path d="M12 2l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z"/>
+        </svg>`;
+        finalTitle.textContent = 'Data Champion! 🏆';
+        finalMessage.textContent = "Perfect score! You've mastered the art of data-driven HR decisions. Your organization thrives under evidence-based leadership.";
+      } else if (score === 2) {
+        finalIcon.className = 'inline-flex items-center justify-center w-24 h-24 rounded-full gradient-yellow';
+        finalIcon.innerHTML = `<svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+          <line x1="9" y1="9" x2="9.01" y2="9"/>
+          <line x1="15" y1="9" x2="15.01" y2="9"/>
+        </svg>`;
+        finalTitle.textContent = 'Almost There!';
+        finalMessage.textContent = "Good instincts, but there's room to grow. Embracing People Analytics more consistently will elevate your HR strategy.";
+      } else if (score === 1) {
+        finalIcon.className = 'inline-flex items-center justify-center w-24 h-24 rounded-full';
+        finalIcon.style.background = '#0094FF';
+        finalIcon.innerHTML = `<svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 16v-4M12 8h.01"/>
+        </svg>`;
+        finalTitle.textContent = 'Learning Opportunity';
+        finalMessage.textContent = "Your gut served you once, but data could have helped more. Consider how analytics can complement your intuition.";
+      } else {
+        finalIcon.className = 'inline-flex items-center justify-center w-24 h-24 rounded-full';
+        finalIcon.style.background = '#FF2D7A';
+        finalIcon.innerHTML = `<svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M16 16s-1.5-2-4-2-4 2-4 2"/>
+          <line x1="9" y1="9" x2="9.01" y2="9"/>
+          <line x1="15" y1="9" x2="15.01" y2="9"/>
+        </svg>`;
+        finalTitle.textContent = 'Time to Rethink';
+        finalMessage.textContent = "Gut feelings led you astray this time. The good news? People Analytics is here to help you make better, evidence-based decisions.";
+      }
+    }
+    
+    function restartGame() {
+      currentScenario = 0;
+      score = 0;
+      answered = 0;
+      document.getElementById('final-screen').classList.add('hidden');
+      document.getElementById('intro-screen').classList.remove('hidden');
+    }
+    
+    // Element SDK implementation
+    async function onConfigChange(config) {
+      const gameTitle = config.game_title || defaultConfig.game_title;
+      const introHeading = config.intro_heading || defaultConfig.intro_heading;
+      const introSubtext = config.intro_subtext || defaultConfig.intro_subtext;
+      const startButtonText = config.start_button_text || defaultConfig.start_button_text;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      
+      document.getElementById('game-title').innerHTML = gameTitle.includes('vs.') 
+        ? gameTitle.replace('vs.', 'vs.<br><span class="gradient-yellow px-2">') + '</span>'
+        : gameTitle;
+      document.getElementById('intro-heading').textContent = introHeading;
+      document.getElementById('intro-subtext').textContent = introSubtext;
+      document.getElementById('start-btn').textContent = startButtonText;
+      
+      // Apply font
+      document.body.style.fontFamily = `${fontFamily}, Montserrat, sans-serif`;
+    }
+    
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            if (window.elementSdk) {
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          }
+        },
+        fontSizeable: undefined
+      };
+    }
+    
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["game_title", config.game_title || defaultConfig.game_title],
+        ["intro_heading", config.intro_heading || defaultConfig.intro_heading],
+        ["intro_subtext", config.intro_subtext || defaultConfig.intro_subtext],
+        ["start_button_text", config.start_button_text || defaultConfig.start_button_text]
+      ]);
+    }
+    
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cf35910754ab9fc',t:'MTc3MTMxMDk5OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
